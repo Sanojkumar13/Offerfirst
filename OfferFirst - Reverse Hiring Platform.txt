@@ -1,0 +1,2404 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Briefcase,
+  UserCheck,
+  Search,
+  Send,
+  CheckCircle2,
+  XCircle,
+  Sparkles,
+  ExternalLink,
+  Github,
+  MapPin,
+  IndianRupee,
+  Plus,
+  X,
+  Building2,
+  Clock,
+  SlidersHorizontal,
+  ArrowRight,
+  ShieldCheck,
+  TrendingUp,
+  RotateCcw,
+  Award,
+  Check,
+  LogIn,
+  LogOut,
+  Calendar,
+  Video,
+  Terminal,
+  Copy,
+  Database,
+  Server,
+  KeyRound,
+  UserPlus
+} from 'lucide-react';
+
+// Initial realistic Indian tech candidates data
+const INITIAL_CANDIDATES = [
+  {
+    id: 'cand-1',
+    name: 'Sanoj Kumar M',
+    email: 'sanoj@offerfirst.in',
+    headline: 'Full-Stack Web & IoT Developer | React, Node.js, MongoDB',
+    skills: ['React', 'Node.js', 'MongoDB', 'JavaScript', 'C++', 'REST APIs'],
+    expectedCTC: 6.5,
+    location: 'Bengaluru / Remote',
+    college: 'B.Tech CSE (2026)',
+    projectTitle: 'OfferFirst Reverse Hiring App',
+    projectLink: 'https://github.com',
+    githubLink: 'https://github.com',
+    isActivelyLooking: true,
+    verifiedProjectsCount: 4,
+    avatarBg: 'from-indigo-500 to-blue-600'
+  },
+  {
+    id: 'cand-2',
+    name: 'Ananya Sharma',
+    email: 'ananya@offerfirst.in',
+    headline: 'Frontend & UI Engineer | React, TypeScript, Tailwind CSS',
+    skills: ['React', 'TypeScript', 'Tailwind CSS', 'Next.js', 'Figma'],
+    expectedCTC: 7.0,
+    location: 'Remote',
+    college: 'B.E. Information Science',
+    projectTitle: 'FinTrack Personal Wealth UI',
+    projectLink: 'https://github.com',
+    githubLink: 'https://github.com',
+    isActivelyLooking: true,
+    verifiedProjectsCount: 5,
+    avatarBg: 'from-emerald-500 to-teal-600'
+  },
+  {
+    id: 'cand-3',
+    name: 'Rahul Verma',
+    email: 'rahul@offerfirst.in',
+    headline: 'Backend & Systems Developer | Python, FastAPI, PostgreSQL',
+    skills: ['Python', 'FastAPI', 'PostgreSQL', 'Docker', 'Node.js', 'Redis'],
+    expectedCTC: 8.0,
+    location: 'Hyderabad / Hybrid',
+    college: 'MCA Graduate',
+    projectTitle: 'Distributed Task Queue Engine',
+    projectLink: 'https://github.com',
+    githubLink: 'https://github.com',
+    isActivelyLooking: true,
+    verifiedProjectsCount: 3,
+    avatarBg: 'from-amber-500 to-orange-600'
+  },
+  {
+    id: 'cand-4',
+    name: 'Priya Nair',
+    email: 'priya@offerfirst.in',
+    headline: 'MERN Stack Developer | Express, React, AWS Basics',
+    skills: ['React', 'Express', 'MongoDB', 'JavaScript', 'Git'],
+    expectedCTC: 5.5,
+    location: 'Pune / Remote',
+    college: 'B.Sc Computer Science',
+    projectTitle: 'Smart Clinic Appointment Portal',
+    projectLink: 'https://github.com',
+    githubLink: 'https://github.com',
+    isActivelyLooking: false,
+    verifiedProjectsCount: 3,
+    avatarBg: 'from-purple-500 to-pink-600'
+  }
+];
+
+// Initial pre-loaded interview invites with proposed & confirmed time slots
+const INITIAL_INVITES = [
+  {
+    id: 'inv-101',
+    candidateId: 'cand-1',
+    candidateName: 'Sanoj Kumar M',
+    companyName: 'ZestPay Technologies',
+    roleTitle: 'Junior Full-Stack Developer (SDE-1)',
+    offeredSalary: 7.2,
+    workMode: 'Bengaluru (Hybrid)',
+    meetingMode: 'Google Meet',
+    meetingLink: 'https://meet.google.com/zest-sde1-round',
+    proposedSlots: [
+      'Thu, 11 Dec • 11:00 AM IST',
+      'Fri, 12 Dec • 03:30 PM IST',
+      'Sat, 13 Dec • 10:30 AM IST'
+    ],
+    confirmedSlot: null,
+    message:
+      'Hi Sanoj! We loved your full-stack & IoT project work. No lengthy resume screening—pick a slot for a direct 30-min technical discussion.',
+    status: 'pending',
+    createdAt: '2 hours ago'
+  },
+  {
+    id: 'inv-102',
+    candidateId: 'cand-1',
+    candidateName: 'Sanoj Kumar M',
+    companyName: 'CloudScale Labs',
+    roleTitle: 'MERN Stack Engineer',
+    offeredSalary: 6.5,
+    workMode: '100% Remote',
+    meetingMode: 'Google Meet',
+    meetingLink: 'https://meet.google.com/cloudscale-tech',
+    proposedSlots: [
+      'Wed, 10 Dec • 04:00 PM IST',
+      'Thu, 11 Dec • 02:00 PM IST'
+    ],
+    confirmedSlot: 'Wed, 10 Dec • 04:00 PM IST',
+    message:
+      'Your React + Node.js skills match our core product stack. Looking forward to our live code walkthrough!',
+    status: 'accepted',
+    createdAt: '1 day ago'
+  }
+];
+
+// Ready-to-copy Node.js + Express + MongoDB backend code reference
+const BACKEND_BLUEPRINT_CODE = `// ==========================================
+// 1. MongoDB Mongoose Models (models/OfferFirst.js)
+// ==========================================
+const mongoose = require('mongoose');
+
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  email: { type: String, required: true, unique: true },
+  passwordHash: { type: String, required: true },
+  role: { type: String, enum: ['candidate', 'recruiter'], required: true },
+  companyName: { type: String } // For recruiters
+}, { timestamps: true });
+
+const profileSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  headline: { type: String, required: true },
+  skills: [{ type: String }],
+  expectedCTC: { type: Number, required: true }, // in LPA
+  location: { type: String, default: 'Remote' },
+  projectTitle: { type: String },
+  projectLink: { type: String },
+  isActivelyLooking: { type: Boolean, default: true }
+}, { timestamps: true });
+
+const inviteSchema = new mongoose.Schema({
+  recruiterId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  candidateId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  companyName: { type: String, required: true },
+  roleTitle: { type: String, required: true },
+  offeredSalary: { type: Number, required: true },
+  workMode: { type: String, default: 'Remote' },
+  meetingMode: { type: String, default: 'Google Meet' },
+  meetingLink: { type: String },
+  proposedSlots: [{ type: String }], // e.g., ["Thu, 11 Dec • 11:00 AM IST"]
+  confirmedSlot: { type: String, default: null },
+  message: { type: String },
+  status: { type: String, enum: ['pending', 'accepted', 'declined'], default: 'pending' }
+}, { timestamps: true });
+
+// ==========================================
+// 2. Express REST API Routes (routes/api.js)
+// ==========================================
+const express = require('express');
+const router = express.Router();
+
+// POST /api/auth/register & /api/auth/login -> Returns JWT + User Role
+// GET  /api/profiles?skills=React,Node&maxCTC=10 -> Calculates Skill Match %
+// POST /api/invites -> Recruiter sends upfront CTC + proposedSlots[]
+// PATCH /api/invites/:id/respond -> Candidate picks confirmedSlot & accepts
+router.patch('/invites/:id/respond', async (req, res) => {
+  const { status, confirmedSlot } = req.body;
+  const invite = await Invite.findByIdAndUpdate(
+    req.params.id,
+    { status, confirmedSlot: status === 'accepted' ? confirmedSlot : null },
+    { new: true }
+  );
+  res.json({ success: true, invite });
+});
+
+module.exports = router;`;
+
+export default function App() {
+  // Active navigation mode: 'landing' | 'candidate' | 'recruiter' | 'backend'
+  const [activeView, setActiveView] = useState('landing');
+
+  // Auth user state: null (guest) or { id, name, email, role, companyName? }
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem('offerfirst_user_v2');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  // Auth Modal state
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState('login'); // 'login' | 'signup'
+  const [authRole, setAuthRole] = useState('candidate'); // 'candidate' | 'recruiter'
+  const [authForm, setAuthForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    companyName: 'NexaStack India',
+    headline: 'Full-Stack Developer | React & Node.js',
+    skills: 'React, Node.js, MongoDB',
+    expectedCTC: 6.0,
+    location: 'Bengaluru / Remote'
+  });
+
+  // Persistent state for candidates and invites
+  const [candidates, setCandidates] = useState(() => {
+    try {
+      const saved = localStorage.getItem('offerfirst_candidates_v2');
+      return saved ? JSON.parse(saved) : INITIAL_CANDIDATES;
+    } catch {
+      return INITIAL_CANDIDATES;
+    }
+  });
+
+  const [invites, setInvites] = useState(() => {
+    try {
+      const saved = localStorage.getItem('offerfirst_invites_v2');
+      return saved ? JSON.parse(saved) : INITIAL_INVITES;
+    } catch {
+      return INITIAL_INVITES;
+    }
+  });
+
+  // Live API Activity Logs for the Backend & API Inspector tab
+  const [apiLogs, setApiLogs] = useState([
+    {
+      id: 'log-init',
+      method: 'GET',
+      endpoint: '/api/profiles?active=true',
+      status: 200,
+      timestamp: 'Just now',
+      summary: 'Fetched verified Indian tech talent profiles from MongoDB Atlas',
+      payload: { count: 4, db: 'offerfirst_prod.profiles' }
+    }
+  ]);
+
+  const logApiEvent = (method, endpoint, summary, payload, status = 200) => {
+    const newEntry = {
+      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      method,
+      endpoint,
+      status,
+      timestamp: new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      }),
+      summary,
+      payload
+    };
+    setApiLogs((prev) => [newEntry, ...prev.slice(0, 19)]);
+  };
+
+  // Which candidate profile is viewed in Candidate View
+  const [activeCandidateId, setActiveCandidateId] = useState('cand-1');
+
+  // Sync activeCandidateId when a candidate logs in
+  useEffect(() => {
+    if (currentUser?.role === 'candidate') {
+      const match = candidates.find(
+        (c) =>
+          c.id === currentUser.id ||
+          c.email?.toLowerCase() === currentUser.email?.toLowerCase()
+      );
+      if (match) {
+        setActiveCandidateId(match.id);
+      }
+    }
+  }, [currentUser, candidates]);
+
+  // Recruiter view filters & sub-tabs
+  const [recruiterTab, setRecruiterTab] = useState('discover'); // 'discover' | 'sent' | 'scheduled'
+  const [skillQuery, setSkillQuery] = useState('');
+  const [maxBudget, setMaxBudget] = useState(12);
+  const [onlyActiveLooking, setOnlyActiveLooking] = useState(true);
+
+  // Modal state for sending a direct interview invite with time slots
+  const [inviteModalCandidate, setInviteModalCandidate] = useState(null);
+  const [inviteForm, setInviteForm] = useState({
+    companyName: 'NexaStack India',
+    roleTitle: 'Full-Stack Software Engineer',
+    offeredSalary: 7.5,
+    workMode: 'Remote / Bengaluru',
+    meetingMode: 'Google Meet',
+    meetingLink: 'https://meet.google.com/nexa-sde-interview',
+    slot1: 'Thu, 11 Dec • 11:30 AM IST',
+    slot2: 'Fri, 12 Dec • 04:00 PM IST',
+    slot3: 'Sat, 13 Dec • 11:00 AM IST',
+    message:
+      'Impressive GitHub & live project portfolio! Please select your preferred interview time slot below.'
+  });
+
+  // Track candidate's chosen slot per pending invite before clicking Accept
+  const [selectedSlotByInvite, setSelectedSlotByInvite] = useState({});
+
+  // Candidate profile edit mode state
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [newSkillInput, setNewSkillInput] = useState('');
+
+  // Copy feedback for Backend Blueprint code
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  // Toast notification state
+  const [toast, setToast] = useState(null);
+
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => {
+      setToast(null);
+    }, 3200);
+  };
+
+  // Sync changes to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('offerfirst_candidates_v2', JSON.stringify(candidates));
+    } catch (e) {
+      console.error('Failed saving candidates:', e);
+    }
+  }, [candidates]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('offerfirst_invites_v2', JSON.stringify(invites));
+    } catch (e) {
+      console.error('Failed saving invites:', e);
+    }
+  }, [invites]);
+
+  useEffect(() => {
+    try {
+      if (currentUser) {
+        localStorage.setItem('offerfirst_user_v2', JSON.stringify(currentUser));
+      } else {
+        localStorage.removeItem('offerfirst_user_v2');
+      }
+    } catch (e) {
+      console.error('Failed saving user:', e);
+    }
+  }, [currentUser]);
+
+  // Current logged-in / active candidate object
+  const currentCandidate = useMemo(() => {
+    return candidates.find((c) => c.id === activeCandidateId) || candidates[0];
+  }, [candidates, activeCandidateId]);
+
+  // Invites belonging to current candidate
+  const candidateInvites = useMemo(() => {
+    return invites.filter((inv) => inv.candidateId === currentCandidate.id);
+  }, [invites, currentCandidate]);
+
+  // Confirmed/Scheduled interviews for Candidate & Recruiter
+  const candidateScheduledInterviews = useMemo(() => {
+    return candidateInvites.filter((inv) => inv.status === 'accepted' && inv.confirmedSlot);
+  }, [candidateInvites]);
+
+  const allScheduledInterviews = useMemo(() => {
+    return invites.filter((inv) => inv.status === 'accepted' && inv.confirmedSlot);
+  }, [invites]);
+
+  // Auth Handlers
+  const openAuthModal = (mode = 'login', defaultRole = 'candidate') => {
+    setAuthMode(mode);
+    setAuthRole(defaultRole);
+    setIsAuthModalOpen(true);
+  };
+
+  const handleQuickDemoLogin = (role) => {
+    if (role === 'candidate') {
+      const demoCand = candidates[0];
+      const userObj = {
+        id: demoCand.id,
+        name: demoCand.name,
+        email: demoCand.email,
+        role: 'candidate'
+      };
+      setCurrentUser(userObj);
+      setActiveCandidateId(demoCand.id);
+      setActiveView('candidate');
+      setIsAuthModalOpen(false);
+      logApiEvent('POST', '/api/auth/demo-login', `Logged in as Candidate (${demoCand.name})`, {
+        role: 'candidate',
+        userId: demoCand.id
+      });
+      showToast(`Welcome back, ${demoCand.name}!`, 'success');
+    } else {
+      const userObj = {
+        id: 'rec-demo-1',
+        name: 'Vikram Mehta',
+        email: 'vikram@nexastack.in',
+        role: 'recruiter',
+        companyName: 'NexaStack India'
+      };
+      setCurrentUser(userObj);
+      setInviteForm((prev) => ({ ...prev, companyName: 'NexaStack India' }));
+      setActiveView('recruiter');
+      setIsAuthModalOpen(false);
+      logApiEvent('POST', '/api/auth/demo-login', 'Logged in as Recruiter (NexaStack India)', {
+        role: 'recruiter',
+        company: 'NexaStack India'
+      });
+      showToast('Logged in as Recruiter (NexaStack India)', 'success');
+    }
+  };
+
+  const handleAuthSubmit = (e) => {
+    e.preventDefault();
+    const cleanEmail = authForm.email.trim().toLowerCase();
+    const cleanName = authForm.name.trim() || cleanEmail.split('@')[0] || 'Developer';
+
+    if (authMode === 'login') {
+      if (authRole === 'candidate') {
+        const existing =
+          candidates.find((c) => c.email?.toLowerCase() === cleanEmail) || candidates[0];
+        const userObj = {
+          id: existing.id,
+          name: existing.name,
+          email: existing.email,
+          role: 'candidate'
+        };
+        setCurrentUser(userObj);
+        setActiveCandidateId(existing.id);
+        setActiveView('candidate');
+        logApiEvent('POST', '/api/auth/login', `Candidate JWT issued for ${existing.email}`, {
+          role: 'candidate',
+          token: 'eyJhbGciOiJIUzI1Ni...'
+        });
+        showToast(`Logged in as ${existing.name}`, 'success');
+      } else {
+        const comp = authForm.companyName.trim() || 'TechHire India';
+        const userObj = {
+          id: `rec-${Date.now()}`,
+          name: cleanName,
+          email: cleanEmail || 'recruiter@company.in',
+          role: 'recruiter',
+          companyName: comp
+        };
+        setCurrentUser(userObj);
+        setInviteForm((prev) => ({ ...prev, companyName: comp }));
+        setActiveView('recruiter');
+        logApiEvent('POST', '/api/auth/login', `Recruiter JWT issued for ${comp}`, {
+          role: 'recruiter',
+          company: comp
+        });
+        showToast(`Welcome, ${cleanName} (${comp})`, 'success');
+      }
+    } else {
+      // Sign Up flow
+      if (authRole === 'candidate') {
+        const newCandId = `cand-${Date.now()}`;
+        const parsedSkills = authForm.skills
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const newCandProfile = {
+          id: newCandId,
+          name: cleanName,
+          email: cleanEmail || `${cleanName.toLowerCase().replace(/\s+/g, '')}@offerfirst.in`,
+          headline: authForm.headline.trim() || 'Software Developer | Full-Stack',
+          skills: parsedSkills.length > 0 ? parsedSkills : ['React', 'JavaScript'],
+          expectedCTC: Number(authForm.expectedCTC) || 6.0,
+          location: authForm.location.trim() || 'Remote',
+          college: 'Verified Builder',
+          projectTitle: 'Full-Stack Portfolio App',
+          projectLink: 'https://github.com',
+          githubLink: 'https://github.com',
+          isActivelyLooking: true,
+          verifiedProjectsCount: 2,
+          avatarBg: 'from-violet-500 to-indigo-600'
+        };
+
+        setCandidates((prev) => [newCandProfile, ...prev]);
+        setActiveCandidateId(newCandId);
+        setCurrentUser({
+          id: newCandId,
+          name: newCandProfile.name,
+          email: newCandProfile.email,
+          role: 'candidate'
+        });
+        setActiveView('candidate');
+        logApiEvent(
+          'POST',
+          '/api/auth/register',
+          `Created new Candidate & Profile for ${newCandProfile.name}`,
+          { userId: newCandId, expectedCTC: newCandProfile.expectedCTC },
+          201
+        );
+        showToast('Candidate account created! Your profile is now live.', 'success');
+      } else {
+        const comp = authForm.companyName.trim() || 'Startup India';
+        const userObj = {
+          id: `rec-${Date.now()}`,
+          name: cleanName,
+          email: cleanEmail || 'hr@startup.in',
+          role: 'recruiter',
+          companyName: comp
+        };
+        setCurrentUser(userObj);
+        setInviteForm((prev) => ({ ...prev, companyName: comp }));
+        setActiveView('recruiter');
+        logApiEvent(
+          'POST',
+          '/api/auth/register',
+          `Registered Recruiter account for ${comp}`,
+          { companyName: comp, recruiter: cleanName },
+          201
+        );
+        showToast(`Recruiter account ready for ${comp}!`, 'success');
+      }
+    }
+    setIsAuthModalOpen(false);
+  };
+
+  const handleLogout = () => {
+    logApiEvent('POST', '/api/auth/logout', `Session ended for ${currentUser?.name}`, {
+      cleared: true
+    });
+    setCurrentUser(null);
+    setActiveView('landing');
+    showToast('Logged out successfully.', 'info');
+  };
+
+  // Reset demo data helper
+  const handleResetDemo = () => {
+    setCandidates(INITIAL_CANDIDATES);
+    setInvites(INITIAL_INVITES);
+    setCurrentUser(null);
+    localStorage.removeItem('offerfirst_candidates_v2');
+    localStorage.removeItem('offerfirst_invites_v2');
+    localStorage.removeItem('offerfirst_user_v2');
+    logApiEvent('POST', '/api/admin/reset-seed', 'Database restored to initial seed state', {
+      candidates: 4,
+      invites: 2
+    });
+    showToast('Demo data reset to fresh defaults!', 'info');
+  };
+
+  // Update active candidate profile fields
+  const updateCandidateField = (field, value) => {
+    setCandidates((prev) =>
+      prev.map((c) => (c.id === currentCandidate.id ? { ...c, [field]: value } : c))
+    );
+    logApiEvent(
+      'PATCH',
+      `/api/profiles/${currentCandidate.id}`,
+      `Updated profile field: ${field}`,
+      { [field]: value }
+    );
+  };
+
+  const handleAddSkill = (e) => {
+    e.preventDefault();
+    const cleaned = newSkillInput.trim();
+    if (!cleaned) return;
+    if (
+      currentCandidate.skills.some((s) => s.toLowerCase() === cleaned.toLowerCase())
+    ) {
+      showToast('Skill already added!', 'info');
+      setNewSkillInput('');
+      return;
+    }
+    updateCandidateField('skills', [...currentCandidate.skills, cleaned]);
+    setNewSkillInput('');
+  };
+
+  const handleRemoveSkill = (skillToRemove) => {
+    updateCandidateField(
+      'skills',
+      currentCandidate.skills.filter((s) => s !== skillToRemove)
+    );
+  };
+
+  // Candidate responds to an invite (Accept with selected slot / Decline)
+  const handleInviteResponse = (invite, newStatus) => {
+    const chosenSlot =
+      selectedSlotByInvite[invite.id] ||
+      (invite.proposedSlots && invite.proposedSlots[0]) ||
+      'Thu, 11 Dec • 11:00 AM IST';
+
+    setInvites((prev) =>
+      prev.map((inv) =>
+        inv.id === invite.id
+          ? {
+              ...inv,
+              status: newStatus,
+              confirmedSlot: newStatus === 'accepted' ? chosenSlot : null
+            }
+          : inv
+      )
+    );
+
+    logApiEvent(
+      'PATCH',
+      `/api/invites/${invite.id}/respond`,
+      newStatus === 'accepted'
+        ? `Accepted ${invite.companyName} offer & locked slot: ${chosenSlot}`
+        : `Declined invite from ${invite.companyName}`,
+      {
+        inviteId: invite.id,
+        status: newStatus,
+        confirmedSlot: newStatus === 'accepted' ? chosenSlot : null
+      }
+    );
+
+    if (newStatus === 'accepted') {
+      showToast(`Interview scheduled for ${chosenSlot}!`, 'success');
+    } else if (newStatus === 'declined') {
+      showToast('Invite declined politely.', 'info');
+    }
+  };
+
+  // Calculate dynamic skill match score & filter candidates for Recruiter view
+  const filteredCandidates = useMemo(() => {
+    const queryTokens = skillQuery
+      .split(',')
+      .map((t) => t.trim().toLowerCase())
+      .filter(Boolean);
+
+    return candidates
+      .filter((cand) => {
+        if (onlyActiveLooking && !cand.isActivelyLooking) return false;
+        if (cand.expectedCTC > maxBudget) return false;
+
+        if (queryTokens.length === 0) return true;
+
+        const candSkillsLower = cand.skills.map((s) => s.toLowerCase());
+        const headlineLower = cand.headline.toLowerCase();
+        return queryTokens.some(
+          (token) =>
+            candSkillsLower.some((s) => s.includes(token)) ||
+            headlineLower.includes(token)
+        );
+      })
+      .map((cand) => {
+        if (queryTokens.length === 0) {
+          return { ...cand, matchScore: 95 };
+        }
+        const candSkillsLower = cand.skills.map((s) => s.toLowerCase());
+        const matchedCount = queryTokens.filter((token) =>
+          candSkillsLower.some((s) => s.includes(token))
+        ).length;
+        const score = Math.min(
+          100,
+          Math.max(55, Math.round((matchedCount / queryTokens.length) * 100))
+        );
+        return { ...cand, matchScore: score };
+      })
+      .sort((a, b) => b.matchScore - a.matchScore);
+  }, [candidates, skillQuery, maxBudget, onlyActiveLooking]);
+
+  // Open Invite Modal for a selected candidate
+  const openInviteModal = (candidate) => {
+    setInviteModalCandidate(candidate);
+    setInviteForm((prev) => ({
+      ...prev,
+      companyName: currentUser?.companyName || prev.companyName,
+      offeredSalary: Math.max(
+        candidate.expectedCTC,
+        Number((candidate.expectedCTC + 0.5).toFixed(1))
+      )
+    }));
+  };
+
+  // Submit new Direct Interview Invite with proposed time slots
+  const handleSendInvite = (e) => {
+    e.preventDefault();
+    if (!inviteModalCandidate) return;
+
+    const slots = [inviteForm.slot1, inviteForm.slot2, inviteForm.slot3]
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const newInvite = {
+      id: `inv-${Date.now()}`,
+      candidateId: inviteModalCandidate.id,
+      candidateName: inviteModalCandidate.name,
+      companyName: inviteForm.companyName.trim() || 'Startup India Labs',
+      roleTitle: inviteForm.roleTitle.trim() || 'Software Developer',
+      offeredSalary: Number(inviteForm.offeredSalary) || inviteModalCandidate.expectedCTC,
+      workMode: inviteForm.workMode.trim() || 'Remote',
+      meetingMode: inviteForm.meetingMode.trim() || 'Google Meet',
+      meetingLink:
+        inviteForm.meetingLink.trim() || 'https://meet.google.com/offerfirst-round',
+      proposedSlots:
+        slots.length > 0 ? slots : ['Thu, 11 Dec • 11:00 AM IST', 'Fri, 12 Dec • 03:00 PM IST'],
+      confirmedSlot: null,
+      message: inviteForm.message.trim(),
+      status: 'pending',
+      createdAt: 'Just now'
+    };
+
+    setInvites((prev) => [newInvite, ...prev]);
+    setInviteModalCandidate(null);
+
+    logApiEvent(
+      'POST',
+      '/api/invites',
+      `Sent ₹${newInvite.offeredSalary} LPA invite with ${newInvite.proposedSlots.length} interview slots to ${inviteModalCandidate.name}`,
+      {
+        candidateId: newInvite.candidateId,
+        offeredSalary: newInvite.offeredSalary,
+        proposedSlots: newInvite.proposedSlots
+      },
+      201
+    );
+
+    showToast(
+      `Direct ₹${newInvite.offeredSalary} LPA Invite + Slots sent to ${inviteModalCandidate.name}!`,
+      'success'
+    );
+  };
+
+  const handleCopyBackendCode = () => {
+    navigator.clipboard?.writeText(BACKEND_BLUEPRINT_CODE);
+    setCopiedCode(true);
+    showToast('Node.js + MongoDB backend code copied!', 'success');
+    setTimeout(() => setCopiedCode(false), 2500);
+  };
+
+  const pendingInvitesCount = candidateInvites.filter((i) => i.status === 'pending').length;
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col">
+      {/* Toast Notification Banner */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 max-w-sm">
+          <div
+            className={`flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium ${
+              toast.type === 'success'
+                ? 'bg-emerald-900 text-white border-emerald-700'
+                : 'bg-slate-900 text-white border-slate-700'
+            }`}
+          >
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+            <span>{toast.message}</span>
+          </div>
+        </div>
+      )}
+
+      {/* Top Sticky Navbar with Instant Role Switcher & Auth Controls */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          {/* Brand Logo */}
+          <button
+            onClick={() => setActiveView('landing')}
+            className="flex items-center gap-2.5 text-left group focus:outline-none"
+          >
+            <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm group-hover:bg-indigo-700 transition">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-bold text-lg tracking-tight text-slate-900">
+                  OfferFirst
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  India
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 hidden sm:block">
+                Upfront CTC • Direct Interview Slots
+              </p>
+            </div>
+          </button>
+
+          {/* Navigation Pills */}
+          <nav className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto">
+            <button
+              onClick={() => setActiveView('landing')}
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap ${
+                activeView === 'landing'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Overview
+            </button>
+            <button
+              onClick={() => setActiveView('candidate')}
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 whitespace-nowrap ${
+                activeView === 'candidate'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <UserCheck className="w-3.5 h-3.5" />
+              <span>Candidate</span>
+              {pendingInvitesCount > 0 && (
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                    activeView === 'candidate'
+                      ? 'bg-white text-indigo-700'
+                      : 'bg-indigo-600 text-white'
+                  }`}
+                >
+                  {pendingInvitesCount}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => setActiveView('recruiter')}
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 whitespace-nowrap ${
+                activeView === 'recruiter'
+                  ? 'bg-slate-900 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              <span>Recruiter</span>
+            </button>
+            <button
+              onClick={() => setActiveView('backend')}
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 whitespace-nowrap ${
+                activeView === 'backend'
+                  ? 'bg-emerald-700 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Terminal className="w-3.5 h-3.5" />
+              <span>Backend & API</span>
+            </button>
+          </nav>
+
+          {/* Right Auth & Reset Controls */}
+          <div className="flex items-center gap-2">
+            {currentUser ? (
+              <div className="flex items-center gap-2 bg-slate-100 border border-slate-200 pl-2.5 pr-1.5 py-1 rounded-xl">
+                <div className="text-left">
+                  <p className="text-xs font-bold text-slate-900 leading-none">
+                    {currentUser.name}
+                  </p>
+                  <p className="text-[10px] font-semibold uppercase text-indigo-600">
+                    {currentUser.role}
+                  </p>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  title="Logout"
+                  className="p-1.5 rounded-lg bg-white text-slate-600 hover:text-rose-600 border border-slate-200 transition"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => openAuthModal('login', 'candidate')}
+                className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Login / Sign Up</span>
+              </button>
+            )}
+
+            <button
+              onClick={handleResetDemo}
+              title="Reset sample data"
+              className="hidden lg:inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 transition"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+        {/* ================= VIEW 1: LANDING / OVERVIEW ================= */}
+        {activeView === 'landing' && (
+          <div className="space-y-10">
+            {/* Hero Section */}
+            <section className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-10 md:p-12 shadow-xl relative overflow-hidden">
+              <div className="max-w-3xl space-y-5 relative z-10">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  <span>Full-Stack Reverse Hiring & Interview Scheduler</span>
+                </div>
+
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
+                  Stop applying to 500 jobs. Let companies pitch{' '}
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 to-emerald-300">
+                    upfront salary & interview slots
+                  </span>{' '}
+                  to you.
+                </h1>
+
+                <p className="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+                  Create a verified skill & live-project profile. Startups filter by
+                  skill match %, send direct CTC offers with proposed interview slots,
+                  and let you lock your calendar in one tap.
+                </p>
+
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <button
+                    onClick={() => openAuthModal('signup', 'candidate')}
+                    className="px-5 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-sm flex items-center gap-2 shadow-lg shadow-indigo-950/50 transition"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    <span>Create Free Profile</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    onClick={() => handleQuickDemoLogin('recruiter')}
+                    className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 font-semibold text-sm flex items-center gap-2 transition"
+                  >
+                    <Building2 className="w-4 h-4" />
+                    <span>Instant Recruiter Demo</span>
+                  </button>
+
+                  <button
+                    onClick={() => setActiveView('backend')}
+                    className="px-4 py-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 font-semibold text-sm flex items-center gap-2 transition"
+                  >
+                    <Database className="w-4 h-4" />
+                    <span>Inspect Node + MongoDB API</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* Live Platform Stats */}
+            <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <p className="text-xs font-medium text-slate-500">Active Talent Profiles</p>
+                <p className="text-2xl font-bold text-slate-900 mt-1">
+                  {candidates.filter((c) => c.isActivelyLooking).length} Verified
+                </p>
+                <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1">
+                  <TrendingUp className="w-3.5 h-3.5" /> Ready to interview
+                </p>
+              </div>
+              <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <p className="text-xs font-medium text-slate-500">Scheduled Interviews</p>
+                <p className="text-2xl font-bold text-slate-900 mt-1">
+                  {allScheduledInterviews.length} Confirmed
+                </p>
+                <p className="text-xs text-indigo-600 mt-1">Calendar slots locked</p>
+              </div>
+              <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <p className="text-xs font-medium text-slate-500">Avg. Fresher Offer</p>
+                <p className="text-2xl font-bold text-slate-900 mt-1">₹6.8 LPA</p>
+                <p className="text-xs text-slate-500 mt-1">Bengaluru, Pune & Remote</p>
+              </div>
+              <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <p className="text-xs font-medium text-slate-500">Live API Events</p>
+                <p className="text-2xl font-bold text-slate-900 mt-1">
+                  {apiLogs.length} Logged
+                </p>
+                <p className="text-xs text-emerald-600 mt-1">REST + Mongoose ready</p>
+              </div>
+            </section>
+
+            {/* How Reverse Hiring Works */}
+            <section className="space-y-4">
+              <h2 className="text-xl font-bold text-slate-900">
+                End-to-End Flow Built Into This App
+              </h2>
+              <div className="grid md:grid-cols-3 gap-5">
+                <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+                    1
+                  </div>
+                  <h3 className="font-bold text-slate-900">Role-Based Auth & Profile</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Sign up as a Candidate or Recruiter, showcase GitHub projects, set
+                    expected CTC in LPA, and toggle active availability.
+                  </p>
+                </div>
+
+                <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                    2
+                  </div>
+                  <h3 className="font-bold text-slate-900">
+                    Upfront CTC + Time Slot Pitch
+                  </h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Recruiters filter by skill match % and propose 3 interview time slots
+                    along with Google Meet details and exact salary package.
+                  </p>
+                </div>
+
+                <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+                    3
+                  </div>
+                  <h3 className="font-bold text-slate-900">
+                    Slot Selection & Live API Inspector
+                  </h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Candidates pick their preferred slot to confirm the interview, while
+                    every action logs real REST payloads in the Backend & API tab.
+                  </p>
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* ================= VIEW 2: CANDIDATE DASHBOARD ================= */}
+        {activeView === 'candidate' && (
+          <div className="space-y-6">
+            {/* Top Bar: Switch Demo Candidate Account */}
+            <div className="bg-indigo-50/80 border border-indigo-100 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="w-5 h-5 text-indigo-600 shrink-0" />
+                <p className="text-xs sm:text-sm text-indigo-950">
+                  Viewing Candidate Workspace for{' '}
+                  <span className="font-bold">{currentCandidate.name}</span>
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="text-xs font-medium text-indigo-900">
+                  Switch Profile:
+                </label>
+                <select
+                  value={activeCandidateId}
+                  onChange={(e) => {
+                    setActiveCandidateId(e.target.value);
+                    setIsEditingProfile(false);
+                  }}
+                  className="text-xs sm:text-sm bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  {candidates.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} ({c.expectedCTC} LPA)
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid lg:grid-cols-12 gap-6 items-start">
+              {/* LEFT COLUMN: Candidate Skill & Proof Profile Card */}
+              <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div className="p-5 sm:p-6 border-b border-slate-100 flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3.5">
+                    <div
+                      className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${currentCandidate.avatarBg} text-white font-bold text-lg flex items-center justify-center shadow-sm shrink-0`}
+                    >
+                      {currentCandidate.name.charAt(0)}
+                    </div>
+                    <div>
+                      <h2 className="font-bold text-lg text-slate-900">
+                        {currentCandidate.name}
+                      </h2>
+                      <p className="text-xs text-slate-500">{currentCandidate.college}</p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => setIsEditingProfile(!isEditingProfile)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                      isEditingProfile
+                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    {isEditingProfile ? 'Done Editing' : 'Edit Profile'}
+                  </button>
+                </div>
+
+                <div className="p-5 sm:p-6 space-y-5">
+                  {/* Availability Toggle */}
+                  <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                    <div>
+                      <p className="text-sm font-semibold text-slate-800">
+                        Actively Looking for Offers
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {currentCandidate.isActivelyLooking
+                          ? 'Visible to recruiters in search'
+                          : 'Hidden from recruiter search'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextVal = !currentCandidate.isActivelyLooking;
+                        updateCandidateField('isActivelyLooking', nextVal);
+                        showToast(
+                          nextVal
+                            ? 'You are now LIVE for recruiters!'
+                            : 'Profile paused from search.',
+                          'info'
+                        );
+                      }}
+                      className={`w-12 h-6 rounded-full transition p-0.5 flex items-center ${
+                        currentCandidate.isActivelyLooking
+                          ? 'bg-emerald-500 justify-end'
+                          : 'bg-slate-300 justify-start'
+                      }`}
+                    >
+                      <span className="w-5 h-5 rounded-full bg-white shadow block" />
+                    </button>
+                  </div>
+
+                  {/* Editable vs Read-Only Details */}
+                  {isEditingProfile ? (
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Full Name
+                        </label>
+                        <input
+                          type="text"
+                          value={currentCandidate.name}
+                          onChange={(e) => updateCandidateField('name', e.target.value)}
+                          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Professional Headline
+                        </label>
+                        <input
+                          type="text"
+                          value={currentCandidate.headline}
+                          onChange={(e) =>
+                            updateCandidateField('headline', e.target.value)
+                          }
+                          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Expected CTC (LPA)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.5"
+                            min="1"
+                            max="60"
+                            value={currentCandidate.expectedCTC}
+                            onChange={(e) =>
+                              updateCandidateField(
+                                'expectedCTC',
+                                parseFloat(e.target.value) || 0
+                              )
+                            }
+                            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Preferred Location
+                          </label>
+                          <input
+                            type="text"
+                            value={currentCandidate.location}
+                            onChange={(e) =>
+                              updateCandidateField('location', e.target.value)
+                            }
+                            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Featured Live Project Title
+                        </label>
+                        <input
+                          type="text"
+                          value={currentCandidate.projectTitle}
+                          onChange={(e) =>
+                            updateCandidateField('projectTitle', e.target.value)
+                          }
+                          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Live Demo / GitHub URL
+                        </label>
+                        <input
+                          type="url"
+                          value={currentCandidate.projectLink}
+                          onChange={(e) =>
+                            updateCandidateField('projectLink', e.target.value)
+                          }
+                          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <p className="text-sm text-slate-700 font-medium leading-snug">
+                        {currentCandidate.headline}
+                      </p>
+
+                      <div className="flex flex-wrap gap-3 text-xs text-slate-600">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200/70">
+                          <IndianRupee className="w-3.5 h-3.5" />
+                          Expected: ₹{currentCandidate.expectedCTC} LPA
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
+                          <MapPin className="w-3.5 h-3.5" />
+                          {currentCandidate.location}
+                        </span>
+                      </div>
+
+                      {/* Featured Proof-of-Work Box */}
+                      <div className="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1">
+                            <Award className="w-3.5 h-3.5" /> Featured Project Proof
+                          </span>
+                          <a
+                            href={currentCandidate.projectLink}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs font-semibold text-indigo-600 hover:underline inline-flex items-center gap-1"
+                          >
+                            <span>Live / Code</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                        <p className="text-sm font-semibold text-slate-900">
+                          {currentCandidate.projectTitle}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Skills Tag Manager */}
+                  <div className="space-y-2.5 pt-1">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Verified Skills ({currentCandidate.skills.length})
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {currentCandidate.skills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200"
+                        >
+                          {skill}
+                          {isEditingProfile && (
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveSkill(skill)}
+                              className="text-slate-400 hover:text-rose-600 ml-0.5"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          )}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Quick Add Skill Form */}
+                    <form onSubmit={handleAddSkill} className="flex gap-2 pt-1">
+                      <input
+                        type="text"
+                        placeholder="Add a skill (e.g. Docker, TypeScript)..."
+                        value={newSkillInput}
+                        onChange={(e) => setNewSkillInput(e.target.value)}
+                        className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      />
+                      <button
+                        type="submit"
+                        className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 inline-flex items-center gap-1"
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Add
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+              {/* RIGHT COLUMN: Scheduled Interviews + Direct Invites Inbox */}
+              <div className="lg:col-span-7 space-y-6">
+                {/* Scheduled Interviews Section */}
+                {candidateScheduledInterviews.length > 0 && (
+                  <div className="bg-gradient-to-r from-emerald-900 to-slate-900 text-white rounded-2xl p-5 shadow-md space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-bold text-base flex items-center gap-2">
+                        <Calendar className="w-4 h-4 text-emerald-400" />
+                        <span>
+                          Scheduled Interviews ({candidateScheduledInterviews.length})
+                        </span>
+                      </h3>
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold">
+                        Confirmed Calendar
+                      </span>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      {candidateScheduledInterviews.map((sched) => (
+                        <div
+                          key={sched.id}
+                          className="bg-white/10 border border-white/15 rounded-xl p-3.5 space-y-2"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className="font-bold text-sm text-white">
+                                {sched.companyName}
+                              </p>
+                              <p className="text-xs text-emerald-200">{sched.roleTitle}</p>
+                            </div>
+                            <span className="text-xs font-bold text-emerald-300">
+                              ₹{sched.offeredSalary} LPA
+                            </span>
+                          </div>
+
+                          <div className="text-xs text-slate-200 flex items-center gap-1.5 pt-1">
+                            <Clock className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                            <span className="font-semibold">{sched.confirmedSlot}</span>
+                          </div>
+
+                          <div className="flex items-center justify-between pt-1 border-t border-white/10 text-[11px]">
+                            <span className="text-slate-300 flex items-center gap-1">
+                              <Video className="w-3 h-3 text-indigo-300" />
+                              {sched.meetingMode || 'Google Meet'}
+                            </span>
+                            <a
+                              href={sched.meetingLink || 'https://meet.google.com'}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-emerald-300 font-semibold hover:underline inline-flex items-center gap-1"
+                            >
+                              Join Link <ExternalLink className="w-3 h-3" />
+                            </a>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Direct Interview Invites Header */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-900">
+                      Direct Interview Invites ({candidateInvites.length})
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Pick a proposed time slot & accept to confirm your interview.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setActiveView('recruiter')}
+                    className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100"
+                  >
+                    + Test Sending Yourself an Invite
+                  </button>
+                </div>
+
+                {candidateInvites.length === 0 ? (
+                  <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+                    <Briefcase className="w-10 h-10 text-slate-400 mx-auto" />
+                    <h3 className="font-bold text-slate-800">No invites yet</h3>
+                    <p className="text-sm text-slate-500 max-w-md mx-auto">
+                      Switch to the Recruiter tab to search for {currentCandidate.name}{' '}
+                      and send a direct interview offer!
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {candidateInvites.map((invite) => {
+                      const availableSlots =
+                        invite.proposedSlots && invite.proposedSlots.length > 0
+                          ? invite.proposedSlots
+                          : ['Thu, 11 Dec • 11:00 AM IST', 'Fri, 12 Dec • 03:30 PM IST'];
+                      const activeChosenSlot =
+                        selectedSlotByInvite[invite.id] || availableSlots[0];
+
+                      return (
+                        <div
+                          key={invite.id}
+                          className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-indigo-200 transition space-y-4"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-base text-slate-900">
+                                  {invite.companyName}
+                                </span>
+                                <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                                  <Clock className="w-3 h-3" /> {invite.createdAt}
+                                </span>
+                              </div>
+                              <p className="text-sm font-semibold text-indigo-700">
+                                {invite.roleTitle}
+                              </p>
+                            </div>
+
+                            {/* Transparent CTC Badge */}
+                            <div className="text-right">
+                              <div className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-sm">
+                                <span>₹{invite.offeredSalary} LPA</span>
+                              </div>
+                              <p className="text-[11px] text-slate-500 mt-1">
+                                {invite.workMode} • {invite.meetingMode || 'Google Meet'}
+                              </p>
+                            </div>
+                          </div>
+
+                          <p className="text-sm text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-100 leading-relaxed">
+                            “{invite.message}”
+                          </p>
+
+                          {/* Time Slot Picker when pending, or Confirmed Slot Pill when accepted */}
+                          {invite.status === 'pending' && (
+                            <div className="space-y-2">
+                              <label className="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+                                <span>Select Your Preferred Interview Slot:</span>
+                              </label>
+                              <div className="flex flex-wrap gap-2">
+                                {availableSlots.map((slot) => {
+                                  const isSelected = activeChosenSlot === slot;
+                                  return (
+                                    <button
+                                      key={slot}
+                                      type="button"
+                                      onClick={() =>
+                                        setSelectedSlotByInvite((prev) => ({
+                                          ...prev,
+                                          [invite.id]: slot
+                                        }))
+                                      }
+                                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                                        isSelected
+                                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                                          : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'
+                                      }`}
+                                    >
+                                      {slot}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Status / Action Footer */}
+                          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <div>
+                              {invite.status === 'pending' && (
+                                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                                  Awaiting Your Slot Selection
+                                </span>
+                              )}
+                              {invite.status === 'accepted' && (
+                                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  Confirmed: {invite.confirmedSlot}
+                                </span>
+                              )}
+                              {invite.status === 'declined' && (
+                                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                                  <XCircle className="w-3.5 h-3.5" />
+                                  Declined
+                                </span>
+                              )}
+                            </div>
+
+                            {invite.status === 'pending' ? (
+                              <div className="flex items-center gap-2">
+                                <button
+                                  onClick={() =>
+                                    handleInviteResponse(invite, 'declined')
+                                  }
+                                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 transition"
+                                >
+                                  Decline
+                                </button>
+                                <button
+                                  onClick={() =>
+                                    handleInviteResponse(invite, 'accepted')
+                                  }
+                                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-1.5 transition"
+                                >
+                                  <Check className="w-3.5 h-3.5" />
+                                  Confirm Slot & Accept
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                onClick={() => handleInviteResponse(invite, 'pending')}
+                                className="text-xs text-slate-400 hover:text-slate-600 underline"
+                              >
+                                Reschedule / Undo
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= VIEW 3: RECRUITER DASHBOARD ================= */}
+        {activeView === 'recruiter' && (
+          <div className="space-y-6">
+            {/* Recruiter Header & Sub-Navigation */}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 className="text-2xl font-bold text-slate-900">
+                  Recruiter Talent Discovery
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-500">
+                  Filter pre-vetted builders by skill & budget, propose time slots, and
+                  send direct CTC offers.
+                </p>
+              </div>
+
+              <div className="flex bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+                <button
+                  onClick={() => setRecruiterTab('discover')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    recruiterTab === 'discover'
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Discover Talent ({filteredCandidates.length})
+                </button>
+                <button
+                  onClick={() => setRecruiterTab('scheduled')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 ${
+                    recruiterTab === 'scheduled'
+                      ? 'bg-emerald-700 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Calendar className="w-3.5 h-3.5" />
+                  <span>Scheduled ({allScheduledInterviews.length})</span>
+                </button>
+                <button
+                  onClick={() => setRecruiterTab('sent')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    recruiterTab === 'sent'
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  All Invites ({invites.length})
+                </button>
+              </div>
+            </div>
+
+            {recruiterTab === 'discover' && (
+              <>
+                {/* Smart Search & Filter Bar */}
+                <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm grid md:grid-cols-12 gap-4 items-end">
+                  <div className="md:col-span-5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Search Skills (comma separated for Match %)
+                    </label>
+                    <div className="relative">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        placeholder="e.g. React, Node.js, Python..."
+                        value={skillQuery}
+                        onChange={(e) => setSkillQuery(e.target.value)}
+                        className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-4">
+                    <div className="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                      <span className="flex items-center gap-1">
+                        <SlidersHorizontal className="w-3.5 h-3.5" /> Max Budget
+                      </span>
+                      <span className="text-indigo-600 font-bold">
+                        Up to ₹{maxBudget} LPA
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min="3"
+                      max="20"
+                      step="0.5"
+                      value={maxBudget}
+                      onChange={(e) => setMaxBudget(parseFloat(e.target.value))}
+                      className="w-full accent-indigo-600 cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-3 pb-1">
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={onlyActiveLooking}
+                        onChange={(e) => setOnlyActiveLooking(e.target.checked)}
+                        className="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4"
+                      />
+                      <span>Actively Looking Only</span>
+                    </label>
+                  </div>
+                </div>
+
+                {/* Quick Skill Filter Chips */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-medium text-slate-500">Quick try:</span>
+                  {['React, Node.js', 'Python, FastAPI', 'TypeScript', 'MongoDB'].map(
+                    (preset) => (
+                      <button
+                        key={preset}
+                        onClick={() => setSkillQuery(preset)}
+                        className="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 transition"
+                      >
+                        {preset}
+                      </button>
+                    )
+                  )}
+                  {skillQuery && (
+                    <button
+                      onClick={() => setSkillQuery('')}
+                      className="text-xs text-rose-600 hover:underline px-2"
+                    >
+                      Clear filter
+                    </button>
+                  )}
+                </div>
+
+                {/* Candidate Results Grid */}
+                {filteredCandidates.length === 0 ? (
+                  <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-2">
+                    <p className="font-bold text-slate-800">
+                      No matching candidates found
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Try increasing your Max Budget slider or clearing the skill filter.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid md:grid-cols-2 gap-5">
+                    {filteredCandidates.map((cand) => (
+                      <div
+                        key={cand.id}
+                        className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-indigo-200 transition flex flex-col justify-between gap-4"
+                      >
+                        <div className="space-y-3.5">
+                          {/* Top Row: Avatar, Name, Match Score */}
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                              <div
+                                className={`w-11 h-11 rounded-xl bg-gradient-to-br ${cand.avatarBg} text-white font-bold flex items-center justify-center shrink-0`}
+                              >
+                                {cand.name.charAt(0)}
+                              </div>
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <h3 className="font-bold text-base text-slate-900">
+                                    {cand.name}
+                                  </h3>
+                                  {cand.isActivelyLooking && (
+                                    <span
+                                      className="w-2 h-2 rounded-full bg-emerald-500"
+                                      title="Actively Looking"
+                                    />
+                                  )}
+                                </div>
+                                <p className="text-xs text-slate-500">
+                                  {cand.college} • {cand.location}
+                                </p>
+                              </div>
+                            </div>
+
+                            <span className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-bold shrink-0">
+                              {cand.matchScore}% Match
+                            </span>
+                          </div>
+
+                          <p className="text-sm text-slate-700 font-medium">
+                            {cand.headline}
+                          </p>
+
+                          {/* Skills Badges */}
+                          <div className="flex flex-wrap gap-1.5">
+                            {cand.skills.map((skill) => {
+                              const isHighlighted =
+                                skillQuery &&
+                                skillQuery
+                                  .toLowerCase()
+                                  .split(',')
+                                  .some(
+                                    (q) =>
+                                      q.trim() &&
+                                      skill.toLowerCase().includes(q.trim())
+                                  );
+                              return (
+                                <span
+                                  key={skill}
+                                  className={`px-2.5 py-0.5 rounded-md text-xs font-medium ${
+                                    isHighlighted
+                                      ? 'bg-indigo-600 text-white'
+                                      : 'bg-slate-100 text-slate-700'
+                                  }`}
+                                >
+                                  {skill}
+                                </span>
+                              );
+                            })}
+                          </div>
+
+                          {/* Featured Project Strip */}
+                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+                            <span className="text-slate-600 truncate pr-2">
+                              <strong className="text-slate-800">Project:</strong>{' '}
+                              {cand.projectTitle}
+                            </span>
+                            <a
+                              href={cand.projectLink}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-indigo-600 font-semibold hover:underline shrink-0 inline-flex items-center gap-1"
+                            >
+                              <Github className="w-3.5 h-3.5" /> Inspect
+                            </a>
+                          </div>
+                        </div>
+
+                        {/* Bottom Action Bar */}
+                        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                          <div>
+                            <p className="text-[11px] text-slate-400 uppercase font-semibold">
+                              Expected CTC
+                            </p>
+                            <p className="text-base font-extrabold text-slate-900">
+                              ₹{cand.expectedCTC} LPA
+                            </p>
+                          </div>
+
+                          <button
+                            onClick={() => openInviteModal(cand)}
+                            className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition"
+                          >
+                            <Send className="w-3.5 h-3.5" />
+                            <span>Invite + Slots</span>
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+
+            {recruiterTab === 'scheduled' && (
+              /* RECRUITER SCHEDULED INTERVIEWS TAB */
+              <div className="space-y-4">
+                {allScheduledInterviews.length === 0 ? (
+                  <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-2">
+                    <Calendar className="w-10 h-10 text-slate-400 mx-auto" />
+                    <h3 className="font-bold text-slate-800">
+                      No confirmed interview slots yet
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Once a candidate accepts an invite and picks a time slot, it will
+                      appear right here.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {allScheduledInterviews.map((item) => (
+                      <div
+                        key={item.id}
+                        className="bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <CheckCircle2 className="w-3 h-3" /> Confirmed Slot
+                            </span>
+                            <h3 className="font-bold text-base text-slate-900 mt-1.5">
+                              {item.candidateName}
+                            </h3>
+                            <p className="text-xs text-slate-600">
+                              {item.roleTitle} • {item.companyName}
+                            </p>
+                          </div>
+                          <span className="text-sm font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                            ₹{item.offeredSalary} LPA
+                          </span>
+                        </div>
+
+                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
+                          <div className="flex items-center gap-2 font-semibold text-slate-800">
+                            <Clock className="w-4 h-4 text-indigo-600" />
+                            <span>{item.confirmedSlot}</span>
+                          </div>
+                          <div className="flex items-center justify-between pt-1">
+                            <span className="text-slate-500 flex items-center gap-1.5">
+                              <Video className="w-3.5 h-3.5 text-emerald-600" />
+                              {item.meetingMode || 'Google Meet'}
+                            </span>
+                            <a
+                              href={item.meetingLink || 'https://meet.google.com'}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-indigo-600 font-semibold hover:underline inline-flex items-center gap-1"
+                            >
+                              Launch Meeting <ExternalLink className="w-3 h-3" />
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {recruiterTab === 'sent' && (
+              /* SENT INVITES TRACKER TAB */
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div className="divide-y divide-slate-100">
+                  {invites.map((inv) => (
+                    <div
+                      key={inv.id}
+                      className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 hover:bg-slate-50/70 transition"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-sm text-slate-900">
+                            To: {inv.candidateName}
+                          </span>
+                          <span className="text-xs text-slate-400">• {inv.createdAt}</span>
+                        </div>
+                        <p className="text-xs text-slate-600">
+                          <strong>{inv.roleTitle}</strong> at {inv.companyName} (
+                          {inv.workMode})
+                        </p>
+                        {inv.confirmedSlot && (
+                          <p className="text-xs font-semibold text-emerald-700 flex items-center gap-1">
+                            <Calendar className="w-3 h-3" /> Slot: {inv.confirmedSlot}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/70">
+                          ₹{inv.offeredSalary} LPA
+                        </span>
+
+                        <span
+                          className={`text-xs font-semibold px-2.5 py-1 rounded-full capitalize ${
+                            inv.status === 'accepted'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : inv.status === 'declined'
+                              ? 'bg-rose-100 text-rose-700'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {inv.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ================= VIEW 4: BACKEND & API INSPECTOR ================= */}
+        {activeView === 'backend' && (
+          <div className="space-y-6">
+            <div className="bg-slate-900 text-white rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
+                  <Server className="w-4 h-4" />
+                  <span>Full-Stack Architecture & Live API Telemetry</span>
+                </div>
+                <h1 className="text-xl sm:text-2xl font-bold">
+                  Node.js + Express + MongoDB Backend Blueprint
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-400">
+                  Every action you perform in the UI logs real REST payloads on the left,
+                  with ready-to-deploy Mongoose schemas on the right.
+                </p>
+              </div>
+              <button
+                onClick={handleCopyBackendCode}
+                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-2 transition"
+              >
+                <Copy className="w-4 h-4" />
+                <span>{copiedCode ? 'Copied Code!' : 'Copy Backend Code'}</span>
+              </button>
+            </div>
+
+            <div className="grid lg:grid-cols-12 gap-6 items-start">
+              {/* LEFT: Live Simulated API Request/Response Stream */}
+              <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <Terminal className="w-4 h-4 text-indigo-600" />
+                    Live API Activity Log ({apiLogs.length})
+                  </span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                </div>
+
+                <div className="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
+                  {apiLogs.map((log) => (
+                    <div key={log.id} className="p-4 space-y-2 hover:bg-slate-50/60">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                              log.method === 'POST'
+                                ? 'bg-indigo-100 text-indigo-800'
+                                : log.method === 'PATCH'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-emerald-100 text-emerald-800'
+                            }`}
+                          >
+                            {log.method}
+                          </span>
+                          <code className="text-xs font-semibold text-slate-800">
+                            {log.endpoint}
+                          </code>
+                        </div>
+                        <span className="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                          {log.status} OK
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600">{log.summary}</p>
+                      <pre className="text-[11px] bg-slate-900 text-emerald-300 p-2.5 rounded-lg overflow-x-auto">
+                        {JSON.stringify(log.payload, null, 2)}
+                      </pre>
+                      <p className="text-[10px] text-slate-400 text-right">
+                        {log.timestamp}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* RIGHT: Ready-to-Copy Mongoose Models & Express Routes */}
+              <div className="lg:col-span-7 bg-slate-950 text-slate-100 rounded-2xl border border-slate-800 shadow-lg overflow-hidden">
+                <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                  <span className="text-xs font-mono text-slate-300">
+                    server/models/OfferFirst.js & routes/api.js
+                  </span>
+                  <span className="text-[11px] text-emerald-400 font-semibold">
+                    Mongoose v8 + Express
+                  </span>
+                </div>
+                <pre className="p-4 text-xs font-mono leading-relaxed text-indigo-100 overflow-x-auto max-h-[540px]">
+                  {BACKEND_BLUEPRINT_CODE}
+                </pre>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* ================= MODAL: AUTH (LOGIN / SIGN UP) ================= */}
+      {isAuthModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+                  <KeyRound className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-base text-slate-900">
+                    {authMode === 'login' ? 'Welcome Back' : 'Create OfferFirst Account'}
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Instant demo login or custom profile registration
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setIsAuthModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              {/* Instant 1-Click Demo Login Bar */}
+              <div className="p-3 rounded-xl bg-indigo-50/80 border border-indigo-100 space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+                  1-Click Instant Demo Login
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleQuickDemoLogin('candidate')}
+                    className="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition"
+                  >
+                    Demo Candidate
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickDemoLogin('recruiter')}
+                    className="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition"
+                  >
+                    Demo Recruiter
+                  </button>
+                </div>
+              </div>
+
+              {/* Login / Sign Up Mode Toggle */}
+              <div className="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setAuthMode('login')}
+                  className={`py-1.5 rounded-lg text-xs font-bold transition ${
+                    authMode === 'login'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600'
+                  }`}
+                >
+                  Login
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuthMode('signup')}
+                  className={`py-1.5 rounded-lg text-xs font-bold transition ${
+                    authMode === 'signup'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600'
+                  }`}
+                >
+                  Sign Up
+                </button>
+              </div>
+
+              {/* Role Selector */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAuthRole('candidate')}
+                  className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+                    authRole === 'candidate'
+                      ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                      : 'border-slate-200 text-slate-600'
+                  }`}
+                >
+                  <UserCheck className="w-4 h-4" /> I am a Candidate
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuthRole('recruiter')}
+                  className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+                    authRole === 'recruiter'
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-slate-200 text-slate-600'
+                  }`}
+                >
+                  <Building2 className="w-4 h-4" /> I am a Recruiter
+                </button>
+              </div>
+
+              <form onSubmit={handleAuthSubmit} className="space-y-3">
+                {authMode === 'signup' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Aarav Patel"
+                      value={authForm.name}
+                      onChange={(e) =>
+                        setAuthForm({ ...authForm, name: e.target.value })
+                      }
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder={
+                      authRole === 'candidate'
+                        ? 'sanoj@offerfirst.in'
+                        : 'hr@nexastack.in'
+                    }
+                    value={authForm.email}
+                    onChange={(e) =>
+                      setAuthForm({ ...authForm, email: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Password
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    placeholder="••••••••"
+                    value={authForm.password}
+                    onChange={(e) =>
+                      setAuthForm({ ...authForm, password: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  />
+                </div>
+
+                {authMode === 'signup' && authRole === 'candidate' && (
+                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Top Skills
+                      </label>
+                      <input
+                        type="text"
+                        value={authForm.skills}
+                        onChange={(e) =>
+                          setAuthForm({ ...authForm, skills: e.target.value })
+                        }
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Expected CTC (LPA)
+                      </label>
+                      <input
+                        type="number"
+                        step="0.5"
+                        value={authForm.expectedCTC}
+                        onChange={(e) =>
+                          setAuthForm({ ...authForm, expectedCTC: e.target.value })
+                        }
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {authMode === 'signup' && authRole === 'recruiter' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Company Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={authForm.companyName}
+                      onChange={(e) =>
+                        setAuthForm({ ...authForm, companyName: e.target.value })
+                      }
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    />
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition mt-2"
+                >
+                  {authMode === 'login' ? 'Continue to Dashboard' : 'Register & Go Live'}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= MODAL: SEND DIRECT INTERVIEW INVITE + SLOTS ================= */}
+      {inviteModalCandidate && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 className="font-bold text-lg text-slate-900">
+                  Send Direct Offer & Interview Slots
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Pitching to{' '}
+                  <strong className="text-indigo-600">
+                    {inviteModalCandidate.name}
+                  </strong>{' '}
+                  (Expected: ₹{inviteModalCandidate.expectedCTC} LPA)
+                </p>
+              </div>
+              <button
+                onClick={() => setInviteModalCandidate(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSendInvite} className="p-5 space-y-3.5">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Company Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={inviteForm.companyName}
+                    onChange={(e) =>
+                      setInviteForm({ ...inviteForm, companyName: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Role Title
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={inviteForm.roleTitle}
+                    onChange={(e) =>
+                      setInviteForm({ ...inviteForm, roleTitle: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Salary (LPA)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="1"
+                    required
+                    value={inviteForm.offeredSalary}
+                    onChange={(e) =>
+                      setInviteForm({ ...inviteForm, offeredSalary: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none font-semibold text-emerald-700"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Work Mode
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={inviteForm.workMode}
+                    onChange={(e) =>
+                      setInviteForm({ ...inviteForm, workMode: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Interview Mode
+                  </label>
+                  <select
+                    value={inviteForm.meetingMode}
+                    onChange={(e) =>
+                      setInviteForm({ ...inviteForm, meetingMode: e.target.value })
+                    }
+                    className="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white"
+                  >
+                    <option value="Google Meet">Google Meet</option>
+                    <option value="Zoom Call">Zoom Call</option>
+                    <option value="Onsite Office">Onsite Office</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Propose 3 Interview Date/Time Slots */}
+              <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-2">
+                <label className="block text-xs font-bold text-indigo-950 flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+                  <span>Propose 3 Interview Date & Time Slots</span>
+                </label>
+                <div className="grid sm:grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    required
+                    value={inviteForm.slot1}
+                    onChange={(e) =>
+                      setInviteForm({ ...inviteForm, slot1: e.target.value })
+                    }
+                    placeholder="Slot 1"
+                    className="px-2.5 py-1.5 text-xs bg-white border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <input
+                    type="text"
+                    value={inviteForm.slot2}
+                    onChange={(e) =>
+                      setInviteForm({ ...inviteForm, slot2: e.target.value })
+                    }
+                    placeholder="Slot 2"
+                    className="px-2.5 py-1.5 text-xs bg-white border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <input
+                    type="text"
+                    value={inviteForm.slot3}
+                    onChange={(e) =>
+                      setInviteForm({ ...inviteForm, slot3: e.target.value })
+                    }
+                    placeholder="Slot 3"
+                    className="px-2.5 py-1.5 text-xs bg-white border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Personal Pitch to Candidate
+                </label>
+                <textarea
+                  rows="2"
+                  required
+                  value={inviteForm.message}
+                  onChange={(e) =>
+                    setInviteForm({ ...inviteForm, message: e.target.value })
+                  }
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="pt-1 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setInviteModalCandidate(null)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm flex items-center gap-1.5"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Send ₹{inviteForm.offeredSalary} LPA Invite</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Simple Footer */}
+      <footer className="border-t border-slate-200 bg-white py-4 px-4 text-center text-xs text-slate-500">
+        OfferFirst — Full-Stack Reverse Hiring Platform • Auth, Slot Scheduler & Node/MongoDB API Inspector
+      </footer>
+    </div>
+  );
+}
